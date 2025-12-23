@@ -929,7 +929,7 @@ class Qwen3VLTextModel(Qwen3VLPreTrainedModel):
 @auto_docstring
 class Qwen3VLModel(Qwen3VLPreTrainedModel):
     base_model_prefix = "model"
-    _checkpoint_conversion_mapping = {}
+    _checkpoint_conversion_mapping = {"^model": "language_model"}
     # Reference: fix gemma3 grad acc #37208
     accepts_loss_kwargs = False
     config: Qwen3VLConfig
@@ -1281,7 +1281,10 @@ class Qwen3VLCausalLMOutputWithPast(ModelOutput):
 
 
 class Qwen3VLForConditionalGeneration(Qwen3VLPreTrainedModel, GenerationMixin):
-    _checkpoint_conversion_mapping = {}
+    _checkpoint_conversion_mapping = {
+        "^visual": "model.visual",
+        r"^model(?!\.(language_model|visual))": "model.language_model",
+    }
     _tied_weights_keys = {"lm_head.weight": "model.language_model.embed_tokens.weight"}
     # Reference: fix gemma3 grad acc #37208
     accepts_loss_kwargs = False

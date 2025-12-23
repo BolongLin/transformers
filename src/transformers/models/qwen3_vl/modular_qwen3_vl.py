@@ -812,7 +812,7 @@ class Qwen3VLTextModel(Qwen3VLPreTrainedModel, Qwen3Model):
 class Qwen3VLModel(Qwen2_5_VLModel):
     config: Qwen3VLConfig
     base_model_prefix = "model"
-    _checkpoint_conversion_mapping = {}
+    _checkpoint_conversion_mapping = {"^model": "language_model"}
     _no_split_modules = ["Qwen3VLTextDecoderLayer", "Qwen3VLVisionBlock"]
 
     def __init__(self, config):
@@ -1087,7 +1087,10 @@ class Qwen3VLCausalLMOutputWithPast(Qwen2_5_VLCausalLMOutputWithPast):
 
 class Qwen3VLForConditionalGeneration(Qwen2_5_VLForConditionalGeneration):
     config: Qwen3VLConfig
-    _checkpoint_conversion_mapping = {}
+    _checkpoint_conversion_mapping = {
+        "^visual": "model.visual",
+        r"^model(?!\.(language_model|visual))": "model.language_model",
+    }
 
     @can_return_tuple
     def forward(
